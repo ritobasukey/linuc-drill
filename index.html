@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LinuCレベル1 ドリル</title>
+<meta name="claude:search" content="LinuCレベル1の101・102試験に向けた練習ドリル。分野別の選択問題とコマンド入力問題を解き、解説を読み、間違えた問題を復習できる。">
+<style>
+:root{--bg:#eef2f3;--card:#fff;--ink:#142a33;--sub:#546a73;--line:#c5d2d7;--key:#0b6e75;--on:#fff;--ok:#d5efdc;--ng:#f9dada;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10191d;--card:#18262c;--ink:#e4eef1;--sub:#9bb0b8;--line:#304650;--key:#58c4c8;--on:#06282a;--ok:#1d4530;--ng:#51262a;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#10191d;--card:#18262c;--ink:#e4eef1;--sub:#9bb0b8;--line:#304650;--key:#58c4c8;--on:#06282a;--ok:#1d4530;--ng:#51262a;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,sans-serif}
+main{max-width:34rem;margin:auto;padding:16px}
+h1{font-size:1.4rem;margin:8px 0}p{margin:8px 0}small{color:var(--sub)}
+button,input{font:inherit;color:inherit;width:100%;box-sizing:border-box;margin:5px 0;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);text-align:left;overflow-wrap:anywhere}
+button{cursor:pointer}.go{background:var(--key);color:var(--on);border-color:var(--key);text-align:center}
+.ok{background:var(--ok)}.ng{background:var(--ng)}
+.title{text-align:center}h1.title{margin-top:12vh;font-size:1.8rem;color:var(--key)}
+svg{width:120px}
+progress{width:100%;accent-color:var(--key)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const C=["起動・仮想化","ファイル操作","コマンド","パッケージ","ディスク・FS","シェル","ネットワーク","システム管理","サービス","セキュリティ","OSS"];
+// [分野, 問題, 正解(入力問題は|区切り), 解説, 誤答...]
+const Q=[[0,"systemdで現在のデフォルトターゲットを表示するコマンドは?","systemctl get-default","今の設定を「getする」と覚えましょう。変えたいときは set-default です。","systemctl list-units","systemctl isolate","systemctl default"],[0,"起動中のカーネルメッセージを確認するコマンドは?(1語)","dmesg","起動でつまずいたときの味方です。機器を認識したかを確認できます。"],[0,"コンテナの特徴として正しいものは?","ホストのカーネルを共有する","コンテナはホストのカーネルを借りるので、軽くて速いんですよ。","必ず専用カーネルを持つ","ハードウェア全体をエミュレートする","起動にBIOSが必要"],[1,"所有者rwx、グループr-x、その他なしを表す数値は?","750","r=4、w=2、x=1の足し算です。7・5・0と順に考えれば大丈夫です。","755","640","570"],[1,"シンボリックリンクを作るコマンドは?","ln -s 元 リンク名","「元が先、リンク名が後」です。-s を忘れるとハードリンクになります。","ln 元 リンク名","cp -l 元 リンク名","mv -s 元 リンク名"],[1,"ファイルの所有者を変更するコマンドは?(1語)","chown","change owner の略です。ユーザー:グループ と書けば両方変えられます。"],[2,"ファイルの末尾を表示し、追記を追い続けるには?","tail -f","f は follow(追いかける)です。ログを見守るときに役立ちます。","head -f","cat -f","tail -n"],[2,"標準エラー出力もファイルに保存する指定は?","cmd > log 2>&1","迷いやすいところです。先にファイルへ向けてから、2>&1 でエラーを合流させます。","cmd 2>&1 > log","cmd < log 2>1","cmd | log"],[2,"プロセスにSIGKILLを送るコマンドは?","kill -9 PID","9は最後の手段です。まずは後始末ができる15(SIGTERM)を試しましょう。","kill -1 PID","kill -15 PID","kill -l PID"],[2,"行をパターンで検索するコマンドは?(1語)","grep","よく使う相棒です。-r を付けるとディレクトリの中も探せます。"],[3,"Debian系で、パッケージ一覧の情報を更新するのは?","apt update","まず update で一覧を新しく、次に upgrade で更新、の順です。","apt upgrade","apt install","dpkg -l"],[3,"RPM系で、あるファイルを含む導入済みパッケージを調べるのは?","rpm -qf ファイル","q は調べる、f はファイルです。「このファイルはどこから?」と覚えましょう。","rpm -ql ファイル","rpm -qi ファイル","rpm -e ファイル"],[4,"ファイルシステムの空き容量を表示するコマンドは?(1語)","df","disk free の略です。du と迷ったら「free は空き」と思い出してください。"],[4,"起動時の自動マウントを定義するファイルは?","/etc/fstab","起動時の「マウントの予定表」です。書き換える前にコピーを取ると安心です。","/etc/mtab","/etc/filesystems","/etc/hosts"],[4,"スワップ領域を初期化するコマンドは?","mkswap","make swap で「作る」、swapon で「使い始める」の2段階です。","swapon","mkfs.swapon","fdisk -s"],[5,"直前のコマンドの終了ステータスを持つ変数は?","$?","「?」は直前の結果を聞くイメージです。0なら成功です。","$$","$#","$0"],[5,"シェル変数を子プロセスへ引き継ぐコマンドは?(1語)","export","子プロセスに「輸出」すると覚えると、忘れにくいですよ。"],[5,"シェルスクリプトで引数の個数を表すのは?","$#","# は「数」の記号です。$@ は中身の全部、と区別しましょう。","$@","$1","$!"],[6,"待ち受け中のTCPポートを表示するのは?","ss -tln","t=TCP、l=待ち受け、n=数字表示。1文字ずつで大丈夫です。","ip -tln","ping -l","dig -t"],[6,"名前解決に使うDNSサーバーを指定するファイルは?","/etc/resolv.conf","resolve(名前解決)の設定、と名前から思い出せます。","/etc/hosts","/etc/services","/etc/hostname"],[6,"192.168.1.0/26 で使えるホスト数は?","62","64個から両端の2個を引きます。計算に時間がかかっても、手順が合っていれば大丈夫です。","64","30","126"],[7,"ユーザーを補助グループに追加する安全な指定は?","usermod -aG group user","a は append(追加)です。忘れると今のグループが外れるので気を付けましょう。","usermod -G group user","usermod -g group user","groupadd user group"],[7,"毎日3時30分を表すcrontabの時刻指定は?","30 3 * * *","「分・時・日・月・曜日」の順です。3時30分でも、分の30が先です。","3 30 * * *","* * 3 30 *","30 * 3 * *"],[8,"タイムゾーンを指定する環境変数は?(大文字)","TZ","Time Zone の頭文字です。TZ=Asia/Tokyo のように使います。"],[8,"systemdのサービスを起動時に自動起動させるのは?","systemctl enable 名前","enable は「次回から自動」、start は「今すぐ」です。--now で両方できます。","systemctl start 名前","systemctl reload 名前","systemctl status 名前"],[9,"パスワードのハッシュが保存されるファイルは?","/etc/shadow","ハッシュは影(shadow)に隠して、一般ユーザーから守っています。","/etc/passwd","/etc/group","/etc/skel"],[9,"SSH公開鍵認証で、サーバー側に公開鍵を登録するファイルは?","~/.ssh/authorized_keys","「許可した鍵の一覧」という名前そのままです。登録するのは公開鍵だけです。","~/.ssh/known_hosts","~/.ssh/id_ed25519","/etc/ssh/ssh_config"],[10,"改変した配布物にも同じライセンスを求める考え方は?","コピーレフト","copyright をもじった言葉です。GPLとセットで覚えましょう。","パブリックドメイン","デュアルライセンス","プロプライエタリ"],[0,"systemdで再起動するコマンドは?","systemctl reboot","名前の通り reboot です。halt や poweroff は停止なので区別しましょう。","systemctl restart","systemctl halt","systemctl reload"],[0,"仮想マシンをコマンドで起動するのは?","virsh start 名前","start は起動、shutdown は停止です。まずはこの2つを押さえましょう。","virsh run 名前","virsh boot 名前","virsh define 名前"],[0,"実行中のコンテナ一覧を表示するのは?","docker ps","ps はプロセス一覧と同じ感覚です。-a で停止中も見られます。","docker images","docker run","docker ls -r"],[1,"隠しファイルも含めて詳細表示するのは?","ls -la","l は詳しく、a は全部です。よく使うので自然に覚えられますよ。","ls -l","ls -R","ls -d"],[1,"親ディレクトリもまとめて作るのは?","mkdir -p a/b/c","p は parents(親)です。途中の階層もまとめて作ってくれます。","mkdir -r a/b/c","mkdir -a a/b/c","touch a/b/c"],[1,"ファイルやディレクトリを名前で検索するコマンドは?(1語)","find","「どこだっけ?」というときは find です。名前や日時で探せます。"],[1,"umask 022 で新規作成した通常ファイルの権限は?","644","666から022を引いて644です。ディレクトリは777から引きます。","755","622","777"],[2,"行数だけを数えるのは?","wc -l","l は lines(行)です。w は単語、c はバイトと並べて覚えましょう。","wc -w","wc -c","nl -c"],[2,"重複する行をまとめる前に必要な処理は?","sort","uniq は隣の行しか比べないので、先に並べてあげます。","cut","tr","paste"],[2,"区切り文字を指定して列を取り出すコマンドは?(1語)","cut","「切り出す」コマンドです。-d で区切り、-f で列を指定します。"],[2,"ディレクトリを圧縮してまとめるのは?","tar czf a.tar.gz dir","c=作る、z=gzip、f=ファイル名です。展開は c を x に変えます。","tar xzf a.tar.gz dir","tar tzf a.tar.gz dir","gzip a.tar.gz dir"],[2,"viで保存せずに強制終了するのは?",":q!","! は「とにかく」の気持ちです。保存したいときは :wq にしましょう。",":q",":w!",":x"],[3,"Debian系で、設定ファイルも含めて削除するのは?","apt purge 名前","purge は「一掃する」です。設定を残したいときは remove を使います。","apt remove 名前","apt clean 名前","apt autoclean 名前"],[3,"RPM系でパッケージを依存関係ごと導入するのは?","dnf install 名前","dnf は必要な部品も一緒に入れてくれるので安心です。","dnf search 名前","rpm -q 名前","dnf info 名前"],[3,"導入済みのdebパッケージ一覧を表示するのは?","dpkg -l","l は list です。大文字の -L は中のファイル一覧なので気を付けましょう。","dpkg -L","dpkg -i","dpkg -r"],[4,"ディレクトリの合計使用量を表示するのは?","du -sh dir","disk usage の略です。-sh で合計を読みやすく表示します。","df -sh dir","ls -sh dir","du -a dir"],[4,"ext4でファイルシステムを作るのは?","mkfs.ext4 /dev/sdb1","make filesystem の略です。中身が消えるので、対象をよく確認しましょう。","fsck.ext4 /dev/sdb1","mount -t ext4 /dev/sdb1","tune2fs /dev/sdb1"],[4,"ファイルシステムを取り外すコマンドは?(1語)","umount","unmount ではなく umount です。n が抜けるのは、よくあるひっかけです。"],[4,"GPTに対応したパーティション操作ツールは?","gdisk","g は GPT の g、と結び付けると覚えやすいですよ。","mkswap","blkid","fsck"],[5,"対話型の非ログインシェルでbashが読むユーザー設定は?","~/.bashrc","ふだん開くターミナルが読むのは .bashrc です。","~/.bash_profile","~/.bash_logout","/etc/shells"],[5,"数値が等しいことを調べるtestの演算子は?","-eq","equal の略です。文字列を比べるときは = を使います。","==n","-is","-ne"],[5,"コマンドが成功した時だけ次を実行する記号は?","&&","&& は「うまくいったら次へ」、|| は「失敗したら代わりに」です。",";","&",">>"],[6,"IPアドレスを表示するコマンドは?","ip addr show","ip addr は、そのまま「IPアドレス」です。経路は ip route です。","ip link set","ip route show","ss -a"],[6,"SSHの標準ポート番号は?(数字)","22","SSHは22番です。毎日触れる数字なので、すぐ身に付きますよ。"],[6,"HTTPSの標準ポート番号は?(数字)","443","HTTPは80、安全なHTTPSは443。セットで覚えましょう。"],[6,"経路を順にたどって確認するコマンドは?","traceroute","trace route で「道のりを追う」です。どこで止まるかがわかります。","ping -c","netcat -l","hostname"],[7,"ユーザー追加時にホームディレクトリを作る指定は?","useradd -m","m はホームを make する、と考えましょう。","useradd -r","useradd -g","useradd -D"],[7,"ユーザーのパスワードを設定するコマンドは?(1語)","passwd","password の o と r がない形です。引数なしなら自分の分を変えます。"],[7,"UIDやグループを確認するコマンドは?(1語)","id","短くて覚えやすいですね。UIDやグループがまとめて見られます。"],[8,"systemdのログを特定のサービスに絞るのは?","journalctl -u 名前","u は unit です。見たいサービスだけに絞れると調査が楽になります。","journalctl -k 名前","journalctl -b 名前","dmesg -u 名前"],[8,"NTPで時刻同期を行うソフトは?","chrony","時計合わせの担当です。状態は chronyc で確認できます。","cron","rsyslog","Postfix"],[8,"自分のcrontabを編集するのは?","crontab -e","e は edit です。隣の -r は全削除なので、ゆっくり打ちましょう。","crontab -l","crontab -r","cron -e"],[8,"ログを定期的に切り替えて保管する仕組みは?","logrotate","log を rotate(順番に入れ替え)する、名前の通りの仕組みです。","logger","syslogd","anacron"],[9,"SSHの鍵ペアを作るコマンドは?(1語)","ssh-keygen","key generate の略です。秘密鍵は自分だけの大事な鍵です。"],[9,"許可されたコマンドを管理者権限で実行するのは?","sudo","必要なときだけ力を借りるのが sudo です。","su -c user","chmod +x","passwd -l"],[9,"SUIDが付いた実行ファイルはどの権限で動く?","ファイル所有者","「持ち主の力を借りて動く」のがSUIDです。passwd が代表例です。","実行したユーザー","常に一般ユーザー","所属グループ"],[9,"firewalldの現在の設定を表示するのは?","firewall-cmd --list-all","list all で全部表示、と読んだままです。","firewall-cmd --reload","firewall-cmd --state","iptables-save -a"],[10,"GPLより緩く、派生物の非公開も認めるライセンスは?","MITライセンス","MITは条件が少ないゆるやかなライセンスです。GPLと比べて覚えましょう。","GPLv2","GPLv3","AGPL"],[10,"OSSにコードの変更を提案する一般的な方法は?","プルリクエスト","「取り込んでください」とお願いする仕組みです。","フォークの削除","ライセンスの変更","商標登録"],[10,"OSSの定義を管理している団体は?","OSI","Open Source Initiative の頭文字です。ここまで学んだ自分を褒めてください。","IETF","W3C","IEEE"]
+];
+const FACE={"normal": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 110\"><path d=\"M22 52L20 10L50 28Q60 26 70 28L100 10L98 52Q108 104 60 104T22 52Z\" fill=\"#ffd9a0\" stroke=\"#7a4b2a\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"43\" cy=\"56\" r=\"6\" fill=\"#4a2c18\"/><circle cx=\"77\" cy=\"56\" r=\"6\" fill=\"#4a2c18\"/><circle cx=\"45\" cy=\"54\" r=\"2\" fill=\"#fff\"/><circle cx=\"79\" cy=\"54\" r=\"2\" fill=\"#fff\"/><ellipse cx=\"34\" cy=\"68\" rx=\"8\" ry=\"5\" fill=\"#ff9eae\"/><ellipse cx=\"86\" cy=\"68\" rx=\"8\" ry=\"5\" fill=\"#ff9eae\"/><path d=\"M52 68q4 6 8 0q4 6 8 0\" fill=\"none\" stroke=\"#7a4b2a\" stroke-width=\"3\" stroke-linecap=\"round\"/><rect x=\"45\" y=\"82\" width=\"30\" height=\"16\" rx=\"4\" fill=\"#142a33\"/><path d=\"M50 86l5 4-5 4M59 94h10\" fill=\"none\" stroke=\"#7ee8a8\" stroke-width=\"2\"/></svg>", "happy": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 110\"><path d=\"M22 52L20 10L50 28Q60 26 70 28L100 10L98 52Q108 104 60 104T22 52Z\" fill=\"#ffd9a0\" stroke=\"#7a4b2a\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M36 58q7-10 14 0M70 58q7-10 14 0\" fill=\"none\" stroke=\"#4a2c18\" stroke-width=\"3\" stroke-linecap=\"round\"/><ellipse cx=\"34\" cy=\"68\" rx=\"8\" ry=\"5\" fill=\"#ff9eae\"/><ellipse cx=\"86\" cy=\"68\" rx=\"8\" ry=\"5\" fill=\"#ff9eae\"/><path d=\"M50 68q10 14 20 0\" fill=\"none\" stroke=\"#7a4b2a\" stroke-width=\"3\" stroke-linecap=\"round\"/><rect x=\"45\" y=\"82\" width=\"30\" height=\"16\" rx=\"4\" fill=\"#142a33\"/><path d=\"M50 86l5 4-5 4M59 94h10\" fill=\"none\" stroke=\"#7ee8a8\" stroke-width=\"2\"/></svg>", "gentle": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 110\"><path d=\"M22 52L20 10L50 28Q60 26 70 28L100 10L98 52Q108 104 60 104T22 52Z\" fill=\"#ffd9a0\" stroke=\"#7a4b2a\" stroke-width=\"3\" stroke-linejoin=\"round\"/><circle cx=\"43\" cy=\"56\" r=\"6\" fill=\"#4a2c18\"/><circle cx=\"77\" cy=\"56\" r=\"6\" fill=\"#4a2c18\"/><circle cx=\"45\" cy=\"54\" r=\"2\" fill=\"#fff\"/><circle cx=\"79\" cy=\"54\" r=\"2\" fill=\"#fff\"/><ellipse cx=\"34\" cy=\"68\" rx=\"8\" ry=\"5\" fill=\"#ff9eae\"/><ellipse cx=\"86\" cy=\"68\" rx=\"8\" ry=\"5\" fill=\"#ff9eae\"/><path d=\"M53 72q7 5 14 0\" fill=\"none\" stroke=\"#7a4b2a\" stroke-width=\"3\" stroke-linecap=\"round\"/><rect x=\"45\" y=\"82\" width=\"30\" height=\"16\" rx=\"4\" fill=\"#142a33\"/><path d=\"M50 86l5 4-5 4M59 94h10\" fill=\"none\" stroke=\"#7ee8a8\" stroke-width=\"2\"/></svg>"};
+function cat(k,say){const d=el("div",null,"title");d.innerHTML=FACE[k];el("p",say,"title")}
+const app=document.getElementById("app"),K="linuc1";
+let S={};try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const shuf=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+function el(tag,text,cls,fn){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;if(fn)e.onclick=fn;app.append(e);return e}
+const wrong=()=>Q.filter(q=>S[q[1]]===0);
+function home(){
+app.textContent="";scrollTo(0,0);el("h1","LinuCレベル1 ドリル","title");cat("normal","ぷろんぷ「いっしょに、合格へ一歩ずつにゃ」");
+const n=Q.filter(q=>S[q[1]]===1).length;
+el("p",`正解できた問題 ${n} / ${Q.length}`);const p=el("progress");p.max=Q.length;p.value=n;
+el("button","おまかせ10問","go",()=>run(shuf(Q).slice(0,10)));
+if(wrong().length)el("button",`間違えた問題を復習(${wrong().length}問)`,"go",()=>run(shuf(wrong())));
+el("button","分野を選んで学習","go",menu);
+el("small","問題はオリジナルで、バージョン10.0の分野分けを参考にしています。");
+}
+function menu(){
+app.textContent="";scrollTo(0,0);el("h1","分野を選ぶ");
+[["101試験の範囲",0,5],["102試験の範囲",5,11]].forEach(([t,a,b])=>{
+el("p",t);for(let c=a;c<b;c++){const l=Q.filter(q=>q[0]===c);el("button",`${C[c]}  ${l.filter(q=>S[q[1]]===1).length}/${l.length}`,"",()=>run(shuf(l)))}});
+el("button","トップに戻る","",home);
+}
+function run(list,i=0,score=0){
+app.textContent="";scrollTo(0,0);
+if(i>=list.length){el("h1",`${list.length}問中${score}問正解`);el("button","トップに戻る","go",home);return}
+const [c,text,ans,why,...bad]=list[i];
+el("small",`${C[c]} ${i+1}/${list.length}`);el("p",text);
+let done=false;
+function judge(ok){if(done)return;done=true;S[text]=ok?1:0;save();
+el("p",ok?"正解です。よくできました":`正解は ${ans.split("|")[0]}`,ok?"ok":"ng");el("p",why);cat(ok?"happy":"gentle",ok?"やったにゃ!":"解説をいっしょに読もうにゃ");
+el("button","次へ","go",()=>run(list,i+1,score+(ok?1:0))).scrollIntoView({block:"nearest"})}
+if(bad.length)shuf([ans,...bad]).forEach(o=>{const b=el("button",o,"",()=>{if(done)return;b.className=o===ans?"ok":"ng";judge(o===ans)})});
+else{const f=el("input");f.placeholder="コマンドや文字を入力";f.autocapitalize="off";f.autocomplete="off";f.spellcheck=false;
+const go=()=>{if(f.value.trim())judge(ans.split("|").includes(f.value.trim()))};
+f.onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing)go()};el("button","答え合わせ","go",go)}
+el("button","中断してトップへ","",home);
+}
+home();
+</script>
+</body>
+</html>
